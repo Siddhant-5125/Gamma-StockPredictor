@@ -1,0 +1,920 @@
+# TRADING ANALYSIS BACKEND - FEATURES & API DOCUMENTATION
+
+## OVERVIEW
+Backend API for Indian stock market analysis, prediction, and portfolio simulation.
+**Base URL:** http://localhost:5000
+**All POST endpoints accept JSON payloads**
+
+================================================================================
+## COMPLETE API REFERENCE
+================================================================================
+
+### 1. HEALTH CHECK
+**Endpoint:** `GET /api/v1/health`
+**Description:** Service health check
+**Response:**
+```json
+{
+  "status": "healthy",
+  "timestamp": "2026-01-20T10:30:00"
+}
+```
+
+---
+
+### 2. FULL STOCK ANALYSIS
+**Endpoint:** `POST /api/v1/analyze`
+**Description:** Complete stock analysis (sentiment + price prediction + fused signal)
+**Request:**
+```json
+{
+  "bse_code": "532540",
+  "days": 25
+}
+```
+**Response:** Includes sentiment, price prediction, fused signal, reasoning, recent announcements
+**Test BSE Codes:** 532540 (TCS), 500325 (Reliance), 500209 (Infosys)
+**File:** api/routes.py
+
+---
+
+### 3. SENTIMENT ANALYSIS
+**Endpoint:** `POST /api/v1/sentiment`
+**Description:** Analyze corporate news sentiment using FinBERT AI
+**Request:**
+```json
+{
+  "bse_code": "500325",
+  "days": 25
+}
+```
+**Response:**
+```json
+{
+  "signal": "bullish",
+  "final_sentiment": 0.45,
+  "confidence": "high",
+  "recent_announcements": 15,
+  "top_positive_headline": "Company announces dividend..."
+}
+```
+**File:** services/sent_an.py
+
+---
+
+### 4. PRICE PREDICTION
+**Endpoint:** `POST /api/v1/price`
+**Description:** ML-based next-day price prediction using XGBoost
+**Request:**
+```json
+{
+  "symbol": "TCS.NS"
+}
+```
+**Response:**
+```json
+{
+  "symbol": "TCS.NS",
+  "prediction": "UP",
+  "confidence": 0.734,
+  "latest_close": 3102.30,
+  "next_trading_day": "2026-01-21",
+  "confidence_level": "high",
+  "indicators": {
+    "RSI": 55.23,
+    "MACD": 12.45,
+    "MA5": 3100.50
+  },
+  "explanation": "The model predicts..."
+}
+```
+**File:** services/price_pred.py
+**Test:** Run `python services/price_pred.py` for detailed demo
+
+---
+
+### 5. PORTFOLIO SIMULATOR
+**Endpoint:** `POST /api/v1/simulate-portfolio`
+**Description:** Simulate multi-stock trading over N days with risk management
+**Request:**
+```json
+{
+  "tickers": ["500112", "532555", "532281"],
+  "initial_capital": 100000,
+  "lookback_days": 252
+}
+```
+**Response:**
+```json
+{
+  "final_portfolio_value": 102500.50,
+  "total_return_percentage": 2.5,
+  "initial_capital": 100000,
+  "final_cash": 45000.30,
+  "final_holdings_value": 57500.20,
+  "trade_log": [
+    {
+      "date": "2025-12-01",
+      "ticker": "532540",
+      "action": "BUY",
+      "price": 3050.00,
+      "quantity": 10,
+      "value": 30500.00,
+      "signal": "STRONG_BUY",
+      "confidence": 3
+    }
+  ],
+  "total_trades": 24,
+  "buy_trades": 12,
+  "sell_trades": 12
+}
+```
+**Features:**
+- Stop-loss: 2% (automatic exit on losses)
+- Take-profit: 5% (automatic exit on profits)
+- Max allocation: 20% per stock
+- Confidence-based entry (min 65%)
+**File:** backtest_engine.py (simulate_portfolio method)
+**Test File:** run_portfolio_simulator.py
+
+---
+
+### 6. BACKTEST ENGINE
+**Endpoint:** `POST /api/v1/backtest`
+**Description:** Historical backtest with performance metrics
+**Request:**
+```json
+{
+  "bse_codes": ["532540", "500325", "500209"],
+  "initial_capital": 100000,
+  "start_date": "2024-01-01",
+  "end_date": "2025-01-01",
+  "strategy": "moderate"
+}
+```
+**Response:**
+```json
+{
+  "total_return": 0.15,
+  "annual_return": 0.15,
+  "sharpe_ratio": 1.23,
+  "max_drawdown": -0.08,
+  "win_rate": 0.58,
+  "total_trades": 45,
+  "profitable_trades": 26,
+  "trades": [...]
+}
+```
+**File:** backtest_engine.py (execute_backtest method)
+**Test:** Run test_backtest_engine() function in backtest_engine.py
+
+---
+
+### 7. RISK-REWARD CALCULATOR
+**Endpoint:** `POST /api/v1/risk-reward`
+**Description:** Calculate risk-reward for single stock using ATR volatility
+**Request:**
+```json
+{
+  "ticker": "RELIANCE.NS",
+  "investment_amount": 50000,
+  "risk_tolerance": "medium"
+}
+```
+**Response:**
+```json
+{
+  "ticker": "RELIANCE.NS",
+  "current_price": 1394.0,
+  "investment_amount": 50000,
+  "risk_tolerance": "medium",
+  "shares_purchasable": 35,
+  "stop_loss_price": 1347.0,
+  "target_price": 1456.67,
+  "potential_loss_amount": 1645.13,
+  "potential_profit_amount": 2193.5,
+  "risk_reward_ratio": "1:1.3",
+  "atr_value": 31.34
+}
+```
+**Risk Tolerance Options:** 'low', 'medium', 'high'
+**File:** services/risk_reward.py
+**Test File:** test_risk_calculator.py
+
+---
+
+### 8. BEST INVESTMENT OPPORTUNITIES
+**Endpoint:** `POST /api/v1/risk-reward/best-opportunities`
+**Description:** Find top N stocks with best risk-reward from watchlist
+**Request:**
+```json
+{
+  "tickers": ["RELIANCE.NS", "TCS.NS", "INFY.NS", "HDFCBANK.NS"],
+  "investment_amount": 50000,
+  "risk_tolerance": "medium",
+  "top_n": 5
+}
+```
+**Response:**
+```json
+{
+  "analyzed_count": 4,
+  "failed_count": 0,
+  "top_opportunities": [
+    {
+      "ticker": "TCS.NS",
+      "current_price": 3102.30,
+      "risk_reward_ratio": "1:2.1",
+      "potential_profit_amount": 3250.50,
+      "potential_loss_amount": 1547.85,
+      "opportunity_score": 137.50,
+      "rr_ratio_numeric": 2.1
+    }
+  ],
+  "failed_tickers": []
+}
+```
+**File:** services/risk_reward.py
+
+---
+
+### 9. MARKET STATUS ANALYZER
+**Endpoint:** `GET /api/v1/market-status`
+**Description:** Indian market health dashboard with "weather" analogy
+**Response:**
+```json
+{
+  "market_status": "Bullish",
+  "nifty50": {
+    "current_price": 22500.0,
+    "change_percent": 1.2,
+    "trend": "UP"
+  },
+  "india_vix": {
+    "current_level": 14.5,
+    "change_percent": -2.3,
+    "interpretation": "Low"
+  },
+  "market_weather": {
+    "condition": "Sunny",
+    "emoji": "☀️",
+    "summary": "Clear skies! The market is trending up and volatility is low.",
+    "beginner_tip": "Great conditions for long-term investments."
+  },
+  "sector_performance": {
+    "top_sector": "Nifty IT (+2.1%)",
+    "lagging_sector": "Nifty Bank (-0.4%)"
+  },
+  "timestamp": "2026-01-20 15:30:00"
+}
+```
+**Weather Conditions:** 
+- ☀️ Sunny (Safe - Nifty up, VIX low)
+- ☁️ Cloudy (Uncertain - Mixed signals)
+- ⛈️ Stormy (High Risk - Nifty down or VIX high)
+**File:** services/market_status.py
+**Test File:** test_market_status.py
+
+---
+
+### 10. WATCHLIST PREDICTIONS
+**Endpoint:** `POST /api/v1/watchlist/predictions`
+**Description:** Get predictions for multiple stocks (batch processing)
+**Request:**
+```json
+{
+  "tickers": ["532540", "500209", "500325"]
+}
+```
+**Response:**
+```json
+{
+  "predictions": [
+    {
+      "ticker": "532540",
+      "symbol": "TCS.NS",
+      "name": "TCS",
+      "prediction": "UP",
+      "confidence": 0.734,
+      "current_price": 3102.30
+    }
+  ],
+  "timestamp": "2026-01-20T15:30:00"
+}
+```
+**File:** services/watchlist_notifier.py
+**Test File:** notify_predictions.py (includes WhatsApp notification)
+
+---
+
+### 10B. WHATSAPP BOT
+**Endpoint:** `/whatsapp` (Webhook for Twilio)
+**Description:** Interactive WhatsApp bot that provides stock predictions from user's watchlist on demand
+**Type:** Conversational Bot (not push notifications)
+
+**Available Commands:**
+- `/predict` - Get predictions for all stocks in watchlist
+- `/list` - Show all stocks in watchlist
+- `/add <SYMBOL>` - Add stock to watchlist (e.g., `/add TCS.NS`)
+- `/remove <SYMBOL>` - Remove stock from watchlist
+- `/clear` - Clear entire watchlist
+- `/help` - Show available commands
+
+**Setup Instructions:**
+
+**Step 1: Install ngrok (for local testing)**
+```bash
+# Download from https://ngrok.com/download
+ngrok http 5001
+```
+
+**Step 2: Start WhatsApp Bot Server**
+```bash
+python whatsapp_bot.py
+```
+Server runs on: http://localhost:5001
+
+**Step 3: Configure Twilio Webhook**
+1. Go to Twilio Console > Messaging > Try it out > Send a WhatsApp message
+2. Join sandbox by sending code to WhatsApp number
+3. Configure webhook:
+   - When a message comes in: `https://your-ngrok-url.ngrok.io/whatsapp`
+   - Method: POST
+
+**Example Conversation:**
+```
+User: /help
+Bot: Shows available commands
+
+User: /add TCS.NS
+Bot: ✅ Added TCS (TCS.NS) to watchlist
+
+User: /add RELIANCE.NS
+Bot: ✅ Added Reliance (RELIANCE.NS) to watchlist
+
+User: /list
+Bot: 📋 Your Watchlist (2 stocks)
+     • TCS (TCS.NS)
+     • Reliance (RELIANCE.NS)
+
+User: /predict
+Bot: 📊 Stock Predictions
+     21 Jan 2026, 11:30 AM
+     
+     🟢 TCS
+        ↗️ UP (73%)
+        💰 ₹3102.30
+     
+     🔴 Reliance
+        ↘️ DOWN (68%)
+        💰 ₹1394.50
+
+User: /remove TCS.NS
+Bot: ✅ Removed TCS from watchlist
+```
+
+**Features:**
+- Interactive command-based interface
+- Real-time predictions from ML model
+- Integrates with watchlist database
+- Automatic model training for each stock
+- Formatted WhatsApp messages with emojis
+- Error handling and user feedback
+
+**Response Format:**
+- 🟢 = UP prediction
+- 🔴 = DOWN prediction
+- 🟡 = STABLE prediction
+- ⚠️ = ERROR
+
+**Requirements:**
+- Twilio account with WhatsApp sandbox enabled
+- ngrok for local testing (or deploy to public server)
+- Watchlist database (watchlist.db)
+
+**File:** whatsapp_bot.py
+**Port:** 5001
+**Database:** Uses watchlist.db for persistent storage
+
+---
+## SUPPORTED STOCKS (BSE Codes → Yahoo Symbols)
+================================================================================
+
+532540 → TCS.NS         (Tata Consultancy Services)
+500325 → RELIANCE.NS    (Reliance Industries)
+500209 → INFY.NS        (Infosys)
+500180 → HDFCBANK.NS    (HDFC Bank)
+532174 → ICICIBANK.NS   (ICICI Bank)
+500696 → HINDUNILVR.NS  (Hindustan Unilever)
+500875 → ITC.NS         (ITC Limited)
+500112 → SBIN.NS        (State Bank of India)
+500010 → HDFC.NS        (HDFC)
+532555 → NTPC.NS        (NTPC)
+
+================================================================================
+## POSTMAN TESTING GUIDE
+================================================================================
+
+### 1. Start the Server
+```bash
+python app.py
+```
+Server runs on: http://localhost:5000
+
+### 2. Postman Collection Structure
+```
+📁 Trading Backend API
+├── 📌 Health Check (GET /api/v1/health)
+├── 📂 Stock Analysis
+│   ├── Full Analysis (POST /api/v1/analyze)
+│   ├── Sentiment Only (POST /api/v1/sentiment)
+│   └── Price Only (POST /api/v1/price)
+├── 📂 Portfolio Tools
+│   ├── Portfolio Simulator (POST /api/v1/simulate-portfolio)
+│   └── Backtest Engine (POST /api/v1/backtest)
+├── 📂 Risk Management
+│   ├── Risk-Reward Calculator (POST /api/v1/risk-reward)
+│   └── Best Opportunities (POST /api/v1/risk-reward/best-opportunities)
+├── 📂 Market Intelligence
+│   ├── Market Status (GET /api/v1/market-status)
+│   ├── Watchlist Predictions (POST /api/v1/watchlist/predictions)
+│   └── News Trends (POST /api/v1/news-trends)
+└── 📂 Watchlist Management
+    ├── Get All (GET /api/v1/watchlist)
+    ├── Add Stock (POST /api/v1/watchlist)
+    ├── Remove Stock (DELETE /api/v1/watchlist/<symbol>)
+    └── Clear All (DELETE /api/v1/watchlist/clear)
+```
+
+### 3. Sample Postman Requests
+
+**Test Full Analysis:**
+```
+POST http://localhost:5000/api/v1/analyze
+Body (JSON): {"bse_code": "532540", "days": 25}
+```
+
+**Test Portfolio Simulator:**
+```
+POST http://localhost:5000/api/v1/simulate-portfolio
+Body (JSON): {
+  "tickers": ["532540", "500325"],
+  "initial_capital": 100000,
+  "lookback_days": 252
+}
+```
+
+**Test Market Status:**
+```
+GET http://localhost:5000/api/v1/market-status
+```
+
+**Test Risk-Reward:**
+```
+POST http://localhost:5000/api/v1/risk-reward
+Body (JSON): {
+  "ticker": "RELIANCE.NS",
+  "investment_amount": 50000,
+  "risk_tolerance": "medium"
+}
+```
+
+**Test Best Opportunities:**
+```
+POST http://localhost:5000/api/v1/risk-reward/best-opportunities
+Body (JSON): {
+  "tickers": ["RELIANCE.NS", "TCS.NS", "INFY.NS"],
+  "investment_amount": 50000,
+  "risk_tolerance": "medium",
+  "top_n": 3
+}
+```
+
+**Test News Trends:**
+```
+POST http://localhost:5000/api/v1/news-trends
+Body (JSON): {
+  "bse_code": "532540",
+  "days_back": 7
+}
+```
+
+**Test Watchlist (Get):**
+```
+GET http://localhost:5000/api/v1/watchlist
+```
+
+**Test Watchlist (Add):**
+```
+POST http://localhost:5000/api/v1/watchlist
+Body (JSON): {"symbol": "TCS.NS"}
+```
+
+**Test Watchlist (Remove):**
+```
+DELETE http://localhost:5000/api/v1/watchlist/TCS.NS
+```
+
+================================================================================
+## STANDALONE TEST FILES (Optional - Not Required for API Testing)
+================================================================================
+
+These files can run independently but all features are also available via API:
+
+- **test_api.py** - Test single stock analysis endpoint
+- **test_risk_calculator.py** - Test risk-reward calculator CLI
+- **test_market_status.py** - Test market status analyzer CLI
+- **notify_predictions.py** - WhatsApp push notifications (legacy)
+- **whatsapp_bot.py** - Interactive WhatsApp bot server
+- **run_portfolio_simulator.py** - Run portfolio simulation from CLI
+- **run_backtest.py** - Run single stock backtest from CLI
+- **backtest_engine.py** - Has test functions at end (test_backtest_engine())
+
+================================================================================
+## TECHNICAL STACK
+================================================================================
+
+**Backend Framework:**
+- Flask (REST API)
+- Flask-CORS (Cross-origin requests)
+
+**ML/AI Models:**
+- XGBoost (Price prediction classifier)
+- FinBERT (Sentiment analysis on corporate news)
+- Scikit-learn (Feature engineering, model pipeline)
+
+**Data Sources:**
+- yfinance (Yahoo Finance - stock price data)
+- BSE India API (Corporate announcements)
+
+**Notifications:**
+- Twilio (WhatsApp alerts for watchlist predictions)
+
+**Libraries:**
+- pandas/numpy (Data processing)
+- ta-lib / pandas_ta (Technical indicators)
+
+**Configuration:**
+- config/settings.py (Stock mappings, API keys, thresholds)
+
+================================================================================
+## KEY FEATURES SUMMARY
+================================================================================
+
+1. ✅ **Sentiment Analysis** - FinBERT AI on corporate news
+2. ✅ **Price Prediction** - XGBoost ML with 14 technical indicators
+3. ✅ **Signal Fusion** - Combined sentiment + price signals
+4. ✅ **Explanation Engine** - AI reasoning for recommendations
+5. ✅ **Portfolio Simulator** - Multi-stock trading with risk management
+6. ✅ **Backtest Engine** - Historical performance testing
+7. ✅ **Risk-Reward Calculator** - ATR-based stop loss/target calculation
+8. ✅ **Market Health Dashboard** - Real-time NSE market analysis with weather analogy
+9. ✅ **Watchlist Predictions** - Batch predictions for multiple stocks
+10. ✅ **WhatsApp Bot** - Interactive bot for stock predictions via WhatsApp
+11. ✅ **Watchlist Manager** - SQLite database for persistent stock tracking
+12. ✅ **News Trend Analyzer** - Gemini AI analyzes financial news for insights
+13. ✅ **MCP AI Co-Pilot** - Claude Desktop integration for conversational analysis
+
+================================================================================
+## IMPORTANT NOTES
+================================================================================
+
+- **Response Format:** All endpoints return JSON
+- **Error Handling:** Errors return `{"error": "message"}` with appropriate HTTP status codes
+- **Processing Time:** Portfolio Simulator and Backtest Engine may take 30-60 seconds (loads historical data + trains ML models)
+- **Live Data:** Market Status fetches live data from NSE indices
+- **Model Training:** Price Predictor trains a new model for each stock (cached during session)
+- **BSE API:** Sentiment Analysis requires BSE API access (configured in settings.py)
+- **Separate Endpoints:** Portfolio Simulator (`/simulate-portfolio`) and Backtest Engine (`/backtest`) are separate endpoints for testing
+
+================================================================================
+## CONFIGURATION
+================================================================================
+
+**Stock Mappings:** config/settings.py
+- BSE_TO_YAHOO_SYMBOL_MAP (BSE codes → Yahoo Finance symbols)
+
+**API Keys:** config/settings.py
+- TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_WHATSAPP_FROM (for notifications)
+- GEMINI_API_KEY (for news analysis)
+- NEWS_API_KEY, GNEWS_API_KEY (optional news sources)
+
+**Trading Parameters:** backtest_engine.py
+- STOP_LOSS: 2% (automatic exit on losses)
+- TAKE_PROFIT: 5% (automatic exit on profits)
+- MIN_CONFIDENCE: 65% (minimum prediction confidence)
+- MAX_POSITION_SIZE: 20% (max capital per stock)
+
+### 11. WATCHLIST MANAGER
+**Endpoint:** `GET/POST/DELETE /api/v1/watchlist`
+**Description:** SQLite-based persistent storage for managing stock watchlists
+
+**API Endpoints:**
+
+**Get All Stocks:**
+```
+GET /api/v1/watchlist
+Response: {"success": true, "stocks": ["TCS.NS", "RELIANCE.NS"], "count": 2}
+```
+
+**Add Stock:**
+```
+POST /api/v1/watchlist
+Body: {"symbol": "TCS.NS"}
+Response: {"success": true, "message": "Added TCS.NS"}
+```
+
+**Remove Stock:**
+```
+DELETE /api/v1/watchlist/TCS.NS
+Response: {"success": true, "message": "Removed TCS.NS"}
+```
+
+**Clear All:**
+```
+DELETE /api/v1/watchlist/clear
+Response: {"success": true, "message": "Watchlist cleared"}
+```
+
+**Direct Usage (Python):**
+```python
+from watchlist import get_watchlist_db
+
+db = get_watchlist_db("watchlist.db")
+result = db.add_stock("TCS.NS")     # {'success': True, 'message': 'Added TCS.NS'}
+stocks = db.get_all_stocks()        # ['TCS.NS', 'RELIANCE.NS']
+result = db.remove_stock("TCS.NS")  # {'success': True, 'message': 'Removed TCS.NS'}
+result = db.clear_watchlist()       # {'success': True, 'message': 'Watchlist cleared'}
+```
+
+**Features:**
+- Persistent SQLite database storage
+- Duplicate protection (UNIQUE constraint)
+- Automatic timestamp tracking (added_at)
+- RESTful API endpoints
+- Sorted by most recently added
+
+**Database Schema:**
+```sql
+CREATE TABLE watchlist (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    symbol TEXT NOT NULL UNIQUE,
+    added_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+)
+```
+**File:** watchlist.py, api/routes.py
+**Test:** Run `python watchlist.py` for CLI demo
+
+---
+
+### 12. NEWS TREND ANALYZER
+**Endpoint:** `POST /api/v1/news-trends` or `GET /api/v1/news-impact/<bse_code>`
+**Description:** Gemini AI-powered analysis of financial news for market insights and investment recommendations
+
+**API Endpoints:**
+
+**General Market Analysis:**
+```
+POST /api/v1/news-trends
+Body: {
+  "query": "Indian stock market",
+  "days_back": 7
+}
+```
+
+**Stock-Specific Analysis:**
+```
+POST /api/v1/news-trends
+Body: {
+  "bse_code": "532540",
+  "days_back": 7
+}
+```
+
+**Quick Stock Impact (GET):**
+```
+GET /api/v1/news-impact/532540
+```
+
+**Sector Analysis:**
+```
+POST /api/v1/news-trends
+Body: {
+  "sector": "Technology",
+  "days_back": 7
+}
+```
+
+**Required Environment Variables:**
+- `GEMINI_API_KEY` (required)
+- `NEWS_API_KEY` (optional - NewsAPI.org)
+- `GNEWS_API_KEY` (optional - GNews.io)
+
+**Response Format:**
+```json
+{
+  "success": true,
+  "data": {
+    "overall_market_sentiment": "Bullish",
+    "sentiment_score": 0.65,
+    "confidence_level": "High",
+    "beginner_friendly_summary": "The market is showing positive momentum...",
+    "key_trends": [
+      "Technology sector leading gains with strong earnings",
+      "Banking stocks facing pressure from policy changes"
+    ],
+    "sectors_impacted": ["Technology", "Banking", "Energy"],
+    "investment_recommendation": {
+      "action": "BUY",
+      "reasoning": "Strong fundamentals and positive technical indicators...",
+      "risk_level": "Medium",
+      "time_horizon": "3-6 months"
+    },
+    "stocks_to_watch": [
+      {"symbol": "TCS", "reason": "Strong earnings report exceeded expectations"}
+    ],
+    "metadata": {
+      "total_news_analyzed": 42,
+      "analysis_timestamp": "2026-01-20T15:30:00",
+      "news_sources": ["NewsAPI", "GNews", "RSS"]
+    }
+  }
+}
+```
+
+**Error Response:**
+```json
+{
+  "success": false,
+  "error": "Configuration error",
+  "message": "Failed to initialize Gemini AI...",
+  "setup_instructions": {
+    "gemini_api": "Get API key from https://makersuite.google.com/app/apikey"
+  }
+}
+```
+
+**Direct Usage (Python):**
+```python
+from suggestion import get_news_trend_analyzer
+analyzer = get_news_trend_analyzer(config)
+
+# Stock-specific
+result = analyzer.get_stock_specific_news_impact(
+    bse_code="532540", stock_name="TCS", days_back=7
+)
+
+# Sector analysis
+result = analyzer.get_sector_trend_analysis(sector="Technology", days_back=7)
+
+# General market
+news = analyzer.fetch_financial_news(query="Indian stock market", days_back=7)
+result = analyzer.analyze_market_trends_with_gemini(news_articles=news)
+```
+
+**Features:**
+- Multi-source news aggregation (NewsAPI, GNews, RSS feeds)
+- Gemini 3 Flash AI model for analysis
+- 5-minute response caching to avoid rate limits
+- Stock-specific and sector-specific analysis
+- Beginner-friendly summaries
+- Actionable investment recommendations
+- Automatic fallback to free RSS feeds
+
+**News Sources:**
+1. NewsAPI.org (100 requests/day free tier)
+2. GNews.io (100 requests/day free tier)
+3. RSS Feeds (Economic Times, Moneycontrol, Business Standard - free)
+
+**File:** suggestion.py, api/routes.py
+**Test:** Run `python suggestion.py` for CLI demo
+
+---
+
+### 13. MCP AI CO-PILOT
+**Endpoint:** N/A (MCP Protocol - Claude Desktop Integration)
+**Description:** FastMCP server enabling Claude Desktop to perform stock analysis through natural language conversations
+**Protocol:** Model Context Protocol (MCP)
+**Server Name:** "AI Investing Co-Pilot"
+
+**Available Tools (13 total):**
+
+**Stock Analysis Tools:**
+1. `generate_stock_chart(ticker: str, period: str = "6mo")` → Image
+   - Generates price trend chart with 50-day moving average
+   - Periods: "1mo", "3mo", "6mo", "1y", "5y"
+   
+2. `get_stock_price(ticker: str)` → str
+   - Current/most recent price with fallback periods
+   - Returns: "The current price of TCS.NS is ₹3102.30 (as of 2026-01-20)"
+   
+3. `analyze_market_mood(ticker: str)` → str
+   - TextBlob sentiment analysis on recent news
+   - Returns: "Market Mood for TCS.NS: POSITIVE (Score: 0.45)"
+   
+4. `get_technical_indicators(ticker: str)` → dict
+   - Calculates RSI, SMA_20, AI trading signal
+   - Returns: {"Ticker": "TCS.NS", "RSI": 55.23, "SMA_20": 3100.50, "AI_Signal": "HOLD"}
+   
+5. `get_company_fundamentals(ticker: str)` → str
+   - P/E Ratio, Market Cap, 52-week range
+   - Determines if stock is undervalued
+   
+6. `get_latest_financial_news(ticker: str)` → str
+   - Top 5 recent news headlines with sources
+
+**Watchlist Management Tools:**
+7. `get_my_watchlist()` → str
+   - Lists all stocks in watchlist
+   
+8. `add_to_watchlist(symbol: str)` → str
+   - Add stock to watchlist
+   
+9. `remove_from_watchlist(symbol: str)` → str
+   - Remove stock from watchlist
+   
+10. `analyze_watchlist_performance()` → str
+    - Shows current price, 1-day change, 1-month change for each stock
+    - Calculates portfolio average return
+    
+11. `generate_watchlist_chart()` → Image
+    - Comparison chart of all watchlist stocks (1-month performance)
+    - Normalized to percentage change
+    
+12. `get_watchlist_recommendations()` → str
+    - BUY/SELL/HOLD recommendations based on RSI
+    - Analyzes all watchlist stocks
+
+**Trading Tools:**
+13. `risk_reward_calculator(entry_price: float, stop_loss: float, target_price: float)` → str
+    - Calculates risk-reward ratio
+    - Returns: "Risk: $50 | Reward: $150 | Ratio: 1:3.0"
+
+**Setup Instructions:**
+
+**Step 1: Install Dependencies**
+```bash
+pip install fastmcp yfinance textblob matplotlib
+```
+
+**Step 2: Start MCP Server**
+```bash
+python mcpserver.py
+```
+Server will run on MCP protocol (not HTTP)
+
+**Step 3: Configure Claude Desktop**
+Edit `claude_desktop_config.json`:
+- **Windows:** `%APPDATA%\Claude\claude_desktop_config.json`
+- **macOS:** `~/Library/Application Support/Claude/claude_desktop_config.json`
+- **Linux:** `~/.config/Claude/claude_desktop_config.json`
+
+```json
+{
+  "mcpServers": {
+    "ai-investing-copilot": {
+      "command": "python",
+      "args": ["C:\\Users\\sid05\\Desktop\\Rubix26\\mcpserver.py"]
+    }
+  }
+}
+```
+
+**Step 4: Restart Claude Desktop**
+
+**Example Claude Conversations:**
+
+**"Show me TCS.NS price chart for the last year"**
+→ Calls: `generate_stock_chart("TCS.NS", "1y")`
+
+**"Add RELIANCE.NS, INFY.NS, and SBIN.NS to my watchlist"**
+→ Calls: `add_to_watchlist()` three times
+
+**"How is my watchlist performing?"**
+→ Calls: `analyze_watchlist_performance()`
+
+**"Should I buy or sell based on my watchlist?"**
+→ Calls: `get_watchlist_recommendations()`
+
+**"What's the risk-reward if I buy TCS at 3100, stop-loss at 3050, target at 3200?"**
+→ Calls: `risk_reward_calculator(3100, 3050, 3200)`
+
+**"Get me the fundamentals for RELIANCE.NS"**
+→ Calls: `get_company_fundamentals("RELIANCE.NS")`
+
+**Features:**
+- Natural language stock analysis
+- Automatic chart generation
+- Persistent watchlist (SQLite)
+- Portfolio performance tracking
+- Technical indicator calculations
+- Risk-reward analysis
+- Market-closed data handling (fallback periods)
+- Error-safe operations (empty DataFrame checks)
+
+**File:** mcpserver.py
+**Dependencies:** fastmcp, yfinance, textblob, matplotlib, watchlist.py
+**Test:** Run `python mcpserver.py` then interact via Claude Desktop
+
+================================================================================
+

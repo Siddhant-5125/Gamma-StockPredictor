@@ -1,0 +1,315 @@
+{
+  "final_portfolio_value": 100000.0,
+  "total_return_percentage": 0.0,
+  "initial_capital": 100000,
+  "final_cash": 100000,
+  "final_holdings_value": 0.0,
+  "trade_log": [],
+  "daily_balance_history": [
+    {
+      "date": "2025-11-21",
+      "value": 100000,
+      "cash": 100000,
+      "holdings_value": 0,
+      "holdings_count": 0
+    },
+    {
+      "date": "2025-11-24",
+      "value": 100000,
+      "cash": 100000,
+      "holdings_value": 0,
+      "holdings_count": 0
+    },
+    {
+      "date": "2025-11-25",
+      "value": 100000,
+      "cash": 100000,
+      "holdings_value": 0,
+      "holdings_count": 0
+    },
+    {
+      "date": "2025-11-26",
+      "value": 100000,
+      "cash": 100000,
+      "holdings_value": 0,
+      "holdings_count": 0
+    },
+    {
+      "date": "2025-11-27",
+      "value": 100000,
+      "cash": 100000,
+      "holdings_value": 0,
+      "holdings_count": 0
+    },
+    {
+      "date": "2025-11-28",
+      "value": 100000,
+      "cash": 100000,
+      "holdings_value": 0,
+      "holdings_count": 0
+    },
+    {
+      "date": "2025-12-01",
+      "value": 100000,
+      "cash": 100000,
+      "holdings_value": 0,
+      "holdings_count": 0
+    },
+    {
+      "date": "2025-12-02",
+      "value": 100000,
+      "cash": 100000,
+      "holdings_value": 0,
+      "holdings_count": 0
+    },
+    {
+      "date": "2025-12-03",
+      "value": 100000,
+      "cash": 100000,
+      "holdings_value": 0,
+      "holdings_count": 0
+    },
+    {
+      "date": "2025-12-04",
+      "value": 100000,
+      "cash": 100000,
+      "holdings_value": 0,
+      "holdings_count": 0
+    },
+    {
+      "date": "2025-12-05",
+      "value": 100000,
+      "cash": 100000,
+      "holdings_value": 0,
+      "holdings_count": 0
+    },
+    {
+      "date": "2025-12-08",
+      "value": 100000,
+      "cash": 100000,
+      "holdings_value": 0,
+      "holdings_count": 0
+    },
+    {
+      "date": "2025-12-09",
+      "value": 100000,
+      "cash": 100000,
+      "holdings_value": 0,
+      "holdings_count": 0
+    },
+    {
+      "date": "2025-12-10",
+      "value": 100000,
+      "cash": 100000,
+      "holdings_value": 0,
+      "holdings_count": 0
+    },
+    {
+      "date": "2025-12-11",
+      "value": 100000,
+      "cash": 100000,
+      "holdings_value": 0,
+      "holdings_count": 0
+    },
+    {
+      "date": "2025-12-12",
+      "value": 100000,
+      "cash": 100000,
+      "holdings_value": 0,
+      "holdings_count": 0
+    },
+    {
+      "date": "2025-12-15",
+      "value": 100000,
+      "cash": 100000,
+      "holdings_value": 0,
+      "holdings_count": 0
+    },
+    {
+      "date": "2025-12-16",
+      "value": 100000,
+      "cash": 100000,
+      "holdings_value": 0,
+      "holdings_count": 0
+    },
+    {
+      "date": "2025-12-17",
+      "value": 100000,
+      "cash": 100000,
+      "holdings_value": 0,
+      "holdings_count": 0
+    },
+    {
+      "date": "2025-12-18",
+      "value": 100000,
+      "cash": 100000,
+      "holdings_value": 0,
+      "holdings_count": 0
+    },
+    {
+      "date": "2025-12-19",
+      "value": 100000,
+      "cash": 100000,
+      "holdings_value": 0,
+      "holdings_count": 0
+    },
+    {
+      "date": "2025-12-22",
+      "value": 100000,
+      "cash": 100000,
+      "holdings_value": 0,
+      "holdings_count": 0
+    },
+    {
+      "date": "2025-12-23",
+      "value": 100000,
+      "cash": 100000,
+      "holdings_value": 0,
+      "holdings_count": 0
+    },
+    {
+      "date": "2025-12-24",
+      "value": 100000,
+      "cash": 100000,
+      "holdings_value": 0,
+      "holdings_count": 0
+    },
+    {
+      "date": "2025-12-25",
+      "value": 100000,
+      "cash": 100000,
+      "holdings_value": 0,
+      "holdings_count": 0
+    },
+    {
+      "date": "2025-12-26",
+      "value": 100000,
+      "cash": 100000,
+      "holdings_value": 0,
+      "holdings_count": 0
+    },
+    {
+      "date": "2025-12-29",
+      "value": 100000,
+      "cash": 100000,
+      "holdings_value": 0,
+      "holdings_count": 0
+    },
+    {
+      "date": "2025-12-30",
+      "value": 100000,
+      "cash": 100000,
+      "holdings_value": 0,
+      "holdings_count": 0
+    },
+    {
+      "date": "2025-12-31",
+      "value": 100000,
+      "cash": 100000,
+      "holdings_value": 0,
+      "holdings_count": 0
+    },
+    {
+      "date": "2026-01-01",
+      "value": 100000,
+      "cash": 100000,
+      "holdings_value": 0,
+      "holdings_count": 0
+    },
+    {
+      "date": "2026-01-02",
+      "value": 100000,
+      "cash": 100000,
+      "holdings_value": 0,
+      "holdings_count": 0
+    },
+    {
+      "date": "2026-01-05",
+      "value": 100000,
+      "cash": 100000,
+      "holdings_value": 0,
+      "holdings_count": 0
+    },
+    {
+      "date": "2026-01-06",
+      "value": 100000,
+      "cash": 100000,
+      "holdings_value": 0,
+      "holdings_count": 0
+    },
+    {
+      "date": "2026-01-07",
+      "value": 100000,
+      "cash": 100000,
+      "holdings_value": 0,
+      "holdings_count": 0
+    },
+    {
+      "date": "2026-01-08",
+      "value": 100000,
+      "cash": 100000,
+      "holdings_value": 0,
+      "holdings_count": 0
+    },
+    {
+      "date": "2026-01-09",
+      "value": 100000,
+      "cash": 100000,
+      "holdings_value": 0,
+      "holdings_count": 0
+    },
+    {
+      "date": "2026-01-12",
+      "value": 100000,
+      "cash": 100000,
+      "holdings_value": 0,
+      "holdings_count": 0
+    },
+    {
+      "date": "2026-01-13",
+      "value": 100000,
+      "cash": 100000,
+      "holdings_value": 0,
+      "holdings_count": 0
+    },
+    {
+      "date": "2026-01-14",
+      "value": 100000,
+      "cash": 100000,
+      "holdings_value": 0,
+      "holdings_count": 0
+    },
+    {
+      "date": "2026-01-15",
+      "value": 100000,
+      "cash": 100000,
+      "holdings_value": 0,
+      "holdings_count": 0
+    },
+    {
+      "date": "2026-01-16",
+      "value": 100000,
+      "cash": 100000,
+      "holdings_value": 0,
+      "holdings_count": 0
+    },
+    {
+      "date": "2026-01-19",
+      "value": 100000,
+      "cash": 100000,
+      "holdings_value": 0,
+      "holdings_count": 0
+    },
+    {
+      "date": "2026-01-20",
+      "value": 100000,
+      "cash": 100000,
+      "holdings_value": 0,
+      "holdings_count": 0
+    }
+  ],
+  "active_holdings": {},
+  "total_trades": 0,
+  "buy_trades": 0,
+  "sell_trades": 0
+}
